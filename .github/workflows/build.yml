@@ -22,13 +22,14 @@ jobs:
           codesign --force --deep --sign - build/VocalChainVST_artefacts/Release/VST3/VocalChainVST.vst3
           codesign --force --deep --sign - build/VocalChainVST_artefacts/Release/AU/VocalChainVST.component
 
+      - name: Package AU & VST3
+        run: cd build/VocalChainVST_artefacts/Release && zip -qry ../../../plugins.zip AU VST3
+
       - name: Upload macOS Plugins
         uses: actions/upload-artifact@v4
         with:
           name: VocalChainVST-macOS
-          path: |
-            build/VocalChainVST_artefacts/Release/VST3/VocalChainVST.vst3
-            build/VocalChainVST_artefacts/Release/AU/VocalChainVST.component
+          path: plugins.zip
 
   build-windows:
     runs-on: windows-latest
