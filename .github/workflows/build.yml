@@ -1,0 +1,50 @@
+name: Build VocalChainVST
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (macOS Universal)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+
+      - name: Build VST3 & AU
+        run: cmake --build build --config Release -j $(sysctl -n hw.ncpu)
+
+      - name: Ad-hoc Sign Plugins
+        run: |
+          codesign --force --deep --sign - build/VocalChainVST_artefacts/Release/VST3/VocalChainVST.vst3
+          codesign --force --deep --sign - build/VocalChainVST_artefacts/Release/AU/VocalChainVST.component
+
+      - name: Upload macOS Plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocalChainVST-macOS
+          path: |
+            build/VocalChainVST_artefacts/Release/VST3/VocalChainVST.vst3
+            build/VocalChainVST_artefacts/Release/AU/VocalChainVST.component
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (Windows)
+        run: cmake -B build
+
+      - name: Build VST3 & Standalone
+        run: cmake --build build --config Release
+
+      - name: Upload Windows Plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: VocalChainVST-Windows
+          path: |
+            build/VocalChainVST_artefacts/Release/VST3/VocalChainVST.vst3
+            build/VocalChainVST_artefacts/Release/Standalone/VocalChainVST.exe
